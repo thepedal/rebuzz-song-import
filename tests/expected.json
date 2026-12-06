@@ -1,0 +1,77 @@
+{
+ "_about": "Inputs (found by md5 in the directory given to regress.py) and the md5 of every output made in the 2026-12-06 chat. stage1: importer.bmx -> _pedal.bmx. finish: saved .bmxml + original .bmx -> out.",
+ "stage1": {
+  "slain": {
+   "importer": "0f6bae6fa6d6ab0a2196a33904829a39",
+   "out": "66cf77c5e96c7be2febcebe0b53caf14"
+  },
+  "sprawl": {
+   "importer": "eda5bdedb05659c05e8f7a3812b43d95",
+   "out": "a4902de129ad229ce4c00d1ed3fa86de"
+  },
+  "stare": {
+   "importer": "4b18b01ba2ed5c4531424da5b36e2274",
+   "out": "f4340a52de3c8603c846f9eba6550ccb"
+  },
+  "strap": {
+   "importer": "968df30a49bba919e4da54281212fedb",
+   "out": "69682518b877fb5781de979ff6556104"
+  },
+  "traumient": {
+   "importer": "f37cae0c34d084e56f73a362876e3868",
+   "out": "038f887b802cf707354e78c73f9f935a"
+  }
+ },
+ "finish": {
+  "scarp": {
+   "saved": "88999b4abad028451b7d649f017fd4bb",
+   "original": "b5bc50f5f7ecc3acb148d0cc47fbe07a",
+   "name": "scarp_26_022",
+   "out": "a71b009ecd228726c90be7b8cea08669"
+  },
+  "scumerous": {
+   "saved": "64e2a294ed9a54731cabb8c78b4862d2",
+   "original": "9db1c97fd4c985e3ff204675d2a6aa86",
+   "name": "scumerous_26_027",
+   "out": "b305528cdb6ff3331845047882b865a5"
+  },
+  "traumient": {
+   "saved": "84b73524b0ce20e1368b0f1c73b54d56",
+   "original": "c4f4a228120b1fb2025bbdf46c45b542",
+   "name": "traumient_26_001",
+   "out": "41386b17d715fe737d9ff25d18ccc660"
+  },
+  "slain": {
+   "saved": "8589522c1af8f95336dfc1d87c3077c7",
+   "original": "97fb508f4aa245f1a6ab03a08c107b31",
+   "name": "slain_26_022",
+   "out": "7ba1facb1dd06fb8e06b74f2d67246d4"
+  },
+  "sprawl": {
+   "saved": "0a03ea5d400fd84e70de9119460ba14b",
+   "original": "ad14914a135d28a556c95e5597ece04c",
+   "name": "sprawl_26_028",
+   "out": "e99922a2a746f31dd21aaf66c4f4501f"
+  },
+  "stare": {
+   "saved": "caeb98fb91a718bb413cf75928246560",
+   "original": "2d338a8f8932404e4511947c883a7e8e",
+   "name": "stare_26_014",
+   "out": "b7491159d859104743bae71a430c7556"
+  },
+  "strap": {
+   "saved": "aa891a561e132ef9ee257777400995f0",
+   "original": "bb91468a31e40a6c2bba43744c1c7f37",
+   "name": "strap_26_026",
+   "out": "7fee44a429e9d9db862a211fe9a33251"
+  }
+ },
+ "patch": {
+  "stare_016": {
+   "in": "146080c1124e0cdbe52f1323bae5364c",
+   "cfg": "songs/stare/fixes/pcpatch_016_from_015.json",
+   "name": "stare_26_016",
+   "out": "44141e1e4a2083097d91365d5296d8bd"
+  }
+ }
+}

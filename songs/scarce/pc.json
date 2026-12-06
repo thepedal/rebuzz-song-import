@@ -1,0 +1,31 @@
+{
+ "machines": {
+  "MX7_01_a": "MX7_01a",
+  "COmbO": "COmbO_01a",
+  "MX7_01_b": "MX7_01b",
+  "FatBob": "FatBob_01b",
+  "Qsamo_02_a": "K-samoid_02a",
+  "Uranus3": "Uranus_02a",
+  "Qsamo_02_b": "K-samoid_02b",
+  "Uranus33": "Uranus_02b",
+  "Funkyverb2": "Hverb_02b"
+ },
+ "labels": [
+  "Synth 01a MX7 Attack",
+  "Synth 01a MX7 Decay",
+  "Synth 01a MX7 Mod Waveform",
+  "Synth 01a COmbO Feedback+Wet",
+  "Synth 01b MX7 M1 amount",
+  "Synth 01b MX7 M2 amount",
+  "Synth 01b MX7 M3 amount",
+  "Synth 01b FatBob Wet/Dry",
+  "Synth 02a K-samoid Cutoff",
+  "Synth 02a K-samoid Resonance",
+  "Synth 02a K-samoid Filter EnvMod",
+  "Synth 02a Uranus Feedback",
+  "Synth 02b K-samoid Cutoff",
+  "Synth 02b K-samoid Resonance",
+  "Synth 02b K-samoid Filter EnvMod",
+  "Synth 02b Hverb+Uranus"
+ ]
+}

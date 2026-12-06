@@ -1,0 +1,6 @@
+{"machine": "PControl_main",
+ "tracks": {
+  "25": {"label": "Synth 01b MX7 M1 Amount", "asg": [["MX7_01b", 8, -1, [[0, 0], [65535, 32767]]]]},
+  "26": {"label": "Synth 01b MX7 M2 Amount", "asg": [["MX7_01b", 14, -1, [[0, 0], [65535, 32767]]]]},
+  "27": {"label": "Synth 01b MX7 M1 Decay",  "asg": [["MX7_01b", 5, -1, [[0, 1606], [65535, 49152]]]]}
+ }}

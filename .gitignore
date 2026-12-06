@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# song files stay out of the repo (keep the inputs elsewhere for tests/regress.py)
+*.bmx
+*.bmxml
+!reference/*.bmxml

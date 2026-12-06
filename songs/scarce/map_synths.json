@@ -1,0 +1,25 @@
+{
+ "renames": {
+  "MX7_01_a": "MX7_01a",
+  "COmbO": "COmbO_01a",
+  "PComp3": "PComp_01a",
+  "MX7_01_b": "MX7_01b",
+  "FatBob": "FatBob_01b",
+  "Hallverb4": "Hverb_01b",
+  "PComp4": "PComp_01b",
+  "MX7_01_c": "MX7_01c",
+  "Hallverb3": "Hverb_01c",
+  "PComp43": "PComp_01c",
+  "K-samoid_02_a": "K-samoid_02a",
+  "Uranus3": "Uranus_02a",
+  "Hallverb5": "Hverb_02a",
+  "PComp5": "PComp_02a",
+  "K-samoid_02_b": "K-samoid_02b",
+  "Uranus33": "Uranus_02b",
+  "Hallverb2": "Hverb_02b",
+  "PComp2": "PComp_02b",
+  "K-samoid_02_c": "K-samoid_02c",
+  "Hallverb": "Hverb_02c",
+  "PComp42": "PComp_02c"
+ }
+}

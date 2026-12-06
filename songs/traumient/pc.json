@@ -1,0 +1,30 @@
+{
+ "machines": {
+  "MX7_01_a": "MX7_01a",
+  "Uranus3": "Uranus_01a",
+  "Qsamo_01_b": "K-samoid_01b",
+  "COmbO2": "COmbO_01b",
+  "JGuitar": "JGuitar_02a",
+  "COmbO": "COmbO_02a",
+  "Qsamo_02_b": "K-samoid_02b",
+  "FatBob": "FatBob_02b"
+ },
+ "labels": [
+  "Synth 01a MX7 M1 amount",
+  "Synth 01a MX7 M2 amount",
+  "Synth 01a MX7 M3 amount",
+  "Synth 01a Uranus Dry/Wet",
+  "Synth 01b K-samoid Cutoff",
+  "Synth 01b K-samoid Resonance",
+  "Synth 01b K-samoid Filter EnvMod",
+  "Synth 01b COmbO Wet",
+  "Synth 02a JGuitar Tuning str 1-2",
+  "Synth 02a JGuitar Tuning str 3-4",
+  "Synth 02a JGuitar Tuning str 6-8",
+  "Synth 02a COmbO Wet",
+  "Synth 02b K-samoid Cutoff",
+  "Synth 02b K-samoid Resonance",
+  "Synth 02b K-samoid EnvMod+KbdTrack",
+  "Synth 02b FatBob Wet+Speed"
+ ]
+}
