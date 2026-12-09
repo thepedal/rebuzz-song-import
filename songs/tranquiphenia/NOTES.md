@@ -62,3 +62,36 @@ jzComp_samps). PGain_main has 7 tracks, all used.
 globals, TargetTrack -1: `peerctrl_to_pcontrol.py` and `verify_full.py` now handle a native track parameter that
 is a global on the new machine). Analogues: 25 MX7_01b M1 amount, 26 MX7_01b M2 amount (as strap), 30 Hverb_02a2
 and Hverb_02a3 Wet Level (0-85, as strap). CC sim max diff 1.
+
+## 004 (2026-12-10)
+From the user's `tranquiphenia_26_003.bmxml`: the 28 `<Library>Matilde Tracker3</Library>` lines -> `Matilde Tracker`
+(song Name aside, nothing else changed).
+
+## 005: drum kits -> Pedal DrumGrid (2026-12-10, `stage2_import/pc2dg.py`, `kits.json`)
+The kit drums were four BTDSys PeerChords (`drm_PCd_<kit>`), each driving five Matilde Trackers (k s h t c,
+targets: note param 0, velocity param 2). The trackers' patterns only set Wave; every hit came from the PeerChord
+(arpeggiator with shuffle, chord types used as rests, pitched roots, strum/simple delay, note cut). The user chose:
+one DrumGrid per kit, break/sample trackers left as Matilde Tracker.
+
+PeerChord rules: read from `BTDSys PeerChord.x64.dll` (v1.1b, wasteddesign/ReBuzz `RunTime/Gear/Generators`):
+parameter strings in the dll; Tick 0x1800076d0 (track block -> state), Work step 0x180005b80, arp note-on
+0x1800047b0, arp step 0x180005050, chord play 0x180005610, note queue 0x180007bf0, send 0x180007d60, walk
+0x180007cb0, chord table at .data 0x180010000. Key facts: chord/arp note i -> target track (First Track + i), so
+on the 1-track trackers only note 0 sounds (the kicks have 4 tracks: notes 0-3 sound); chord mode first sends
+note-offs to tracks n..5; Step Len 80-FF = whole ticks, the first step fires on the note-on tick; shuffle counts
+fired steps; velocity -> target Volume = int(254 x Vel / 65534).
+
+Simulated from tick 0 with the PeerChords' saved values applied as a first Tick (Buzz loads state that way).
+Result (`pc2dg_report.txt`): DrumGrid_01a 445 hits / 8 lanes, 01b 458 / 8, 02a 455 / 7, 02b 473 / 7 (lane =
+role x tracker track x wave, bus = role, choke group per tracker track). Delays in 1/12 tick (rounded from
+tick/128), 05 Pitch for roots other than C-4, 06 Cut for note-offs within 254 subticks (3 dropped on 02b where
+both slots were taken), Master Gain from the loudest hit (186 / 149 / 186 / 149).
+
+Not carried over: Rand Vel (0.8-6 % random); volume-only changes on ringing notes (cymbal swells: 44, 53, 12, 13);
+the stray hits after the drum patterns end at tick 1024 (arps with Step Len 128 ticks keep firing every 128 ticks to
+the song end at 7168 in the original: kick and hats on every kit, plus toms on 02b, alternating C-4/C-5; 480 hits);
+the kick tracker's one `01 05` effect (k_MTrk_01a/01b).
+Removed: the 4 PeerChords, 20 trackers, their 20 editors and sequences; the PeerChord editors now hold the
+DrumGrid patterns; tracker outputs moved onto the DrumGrid's buses (same destinations, amps, order).
+`verify_pc2dg.py`: 300 other machines byte-identical, connections/sequences/tail as expected, states and editor
+blobs parse.
