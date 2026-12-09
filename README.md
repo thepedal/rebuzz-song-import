@@ -72,8 +72,8 @@ input for that role; say so to the user.
 
 **CCs:** MixerCtrl tracks 10–25 (ch 1, CC 81–96) → PControl_main window tracks 21–36 (lists 20–35). CC numbers,
 channels and curves are kept (Y inverted: Y' = 65535 − Y). Same machine: copied (name and range asserted).
-Funkyverb2 → Hallverb via fv2hv: Damping → Damping + Damp Freq, Reverb → Wet Level, curves resampled from the
-unrounded formulas (within 1 step; Damp Freq up to 4 at the bottom). Blank assignments are kept. **A CC track left
+Funkyverb2 → Hallverb via fv2hv: Damping → Damping + Damp Freq, Reverb → Wet Level, Dry → Dry Level (tormalescent),
+curves resampled from the unrounded formulas (within 1 step; Damp Freq up to 4 at the bottom, 9 in tormalescent). Blank assignments are kept. **A CC track left
 with no machine gets an analogue on the same voice** (the user wants every track 21–36 doing something): the
 original role in the other songs, or the nearest control the voice has (stare: MX7 M1/M2 amount + M1 Decay for
 K-samoid Cutoff/Resonance/EnvMod; strap: Hverb Wet Level for an effect's Dry/Wet). Put it in `pcpatch.json` and
@@ -91,6 +91,8 @@ tell the user.
 - **PatternCore columns:** some saves keep column records naming their machine; `rename.py` renames them.
 - **Track-parameter CC targets** (traumient: guitar string tuning): flat index = globals + index, TargetTrack =
   native track.
+- **SampleGrid shuffle above Size 32** stops sg2dg; `"shuffle": "drop"` in `sg.json` drops it and reports it
+  (tormalescent: Size 128, Step 12/16). Global Human Vel in patterns goes to every kit lane's Humanize Vel.
 - **Peer LFO targets** on swapped machines: stage 1 renames them and moves Funkyverb indices to Hallverb's; track
   Min/Max are not rescaled (strap: `Hverb_snr_01` Wet High Cut sweep is darker at the bottom).
 
@@ -113,7 +115,7 @@ python3 -I tests/regress.py /path/to/song/files
 Song files are too big to commit; keep the inputs somewhere (the importer .bmx, the user's saved .bmxml, the
 original .bmx). Re-run after every script change; a difference you meant goes into `expected.json` with a note in the
 commit. Currently: stage 1 for slain, sprawl, stare, strap, traumient; finish for scarp, scumerous, traumient, slain,
-sprawl, stare, strap.
+sprawl, stare, strap, tormalescent (stage 1 too).
 
 scarce_26 (024–027) and scarap_26 (030) were made in several steps before `song.py` existed; their configs are in
 `songs/scarce` and `songs/scarap` for reference and are not in the regression set.

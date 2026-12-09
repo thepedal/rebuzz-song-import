@@ -14,18 +14,24 @@ Mapping (claude/ReBuzz_SampleGrid_to_DrumGrid_Port_Analysis_2026-11-10.md, ..._a
 - level g = track Volume x Velocity x global Volume x Velocity / 128^4, held, walked along the sequence;
   Velocity = round(127 g / G), Master Gain = round(100 G), G = max g of the machine (Master Gain capped at 254).
   Velocity is written at row 0 of every pattern (patterns self-contained) and wherever g changes.
-- Human Vel h -> Humanize Vel round(h * 100 / 128).
+- Human Vel h -> Humanize Vel round(h * 100 / 128). Global Human Vel in patterns (tormalescent): written on every
+  kit lane's Humanize Vel at that row, and as their start value; only when no track Human Vel is set anywhere in
+  the machine (asserted), since how SampleGrid combines the two is not known.
 - 02 xy retrigger (x Len Units of tick/6 = 2x DrumGrid subticks, y ticks): interval a multiple of 12 subticks ->
   explicit hits on rows; > 12 -> explicit hits, each with 01 Delay = remainder; < 12 -> native 02 (iv << 4 | y).
   Explicit hits carry the held level of their row.
-- Shuffle: not carried over when Size <= 32 (below one DrumGrid subtick); larger sizes stop the script.
+- Shuffle: not carried over when Size <= 32 (below one DrumGrid subtick); larger sizes stop the script unless the
+  config has "shuffle": "drop" (tormalescent: Size 128 at Step 12/16, about 0.25 tick); the report then says what
+  was dropped.
 """
 import sys, re, json, base64, struct
 import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import mpe
 
 IN, REF, OUT, CFG, REP = sys.argv[1:6]
-MAP = json.load(open(CFG))['machines']
+_CFG = json.load(open(CFG)); MAP = _CFG['machines']
+SHUF_DROP = _CFG.get('shuffle') == 'drop'
+assert _CFG.get('shuffle') in (None, 'drop'), _CFG.get('shuffle')
 NL = '\r\n'
 SUB = 12                      # DrumGrid subticks per tick
 rep = []
@@ -130,15 +136,21 @@ for sg, dg in MAP.items():
                 ev.setdefault(key, {})[pos // 240] = v
         return ev
     EV = {n: events(p) for n, p in pat_by.items()}
-    used_lanes = set()
+    used_lanes = set(); shuf = {}; ghv_used = set()
     for n, ev in EV.items():
         for (nm, tr), d in ev.items():
             if nm.startswith('Trigger ') and tr is None: used_lanes.add(int(nm.split()[1]))
             assert not (nm == 'Trigger' and tr is not None), (sg, 'track Trigger column not handled')
             if nm == 'First Wave': assert set(d.values()) == {fw}, (sg, 'First Wave changes')
-            if nm == 'Shuffle Size': assert max(d.values()) <= 32, (sg, 'shuffle too large to drop')
+            if nm == 'Shuffle Size' and max(d.values()) > 32:
+                assert SHUF_DROP, (sg, 'shuffle too large to drop')
+                shuf.setdefault('size', set()).update(d.values())
+            if nm == 'Shuffle Step' and SHUF_DROP: shuf.setdefault('step', set()).update(d.values())
             if nm in ('Wave No', 'Group', 'Tune', 'Pan', 'Start', 'End', 'Len Unit'):
                 raise SystemExit('%s: %s in patterns not handled' % (sg, nm))
+    if shuf.get('size'):
+        rep.append('S | %s | shuffle dropped: Size %s (about %s tick), Step %s' % (dg, sorted(shuf['size']),
+            '/'.join('%.2f' % (z / 254 * 0.5) for z in sorted(shuf['size'])), sorted(shuf.get('step', ()))))
     # every lane SampleGrid had set up (a bus and a wave) gets its wave, played or not
     hit_lanes = set(used_lanes)
     kit_lanes = {t for t in range(16) if 1 <= tval['Group'][t] <= 8 and (fw + t - 1) in waves}
@@ -237,7 +249,14 @@ for sg, dg in MAP.items():
         for t in range(16):
             hv = ev.get(('Human Vel', t), {})
             for row, h_ in hv.items(): hum.setdefault(t, {})[row] = round(h_ * 100 / 128)
-        assert not ev.get(('Human Vel', None)), (sg, 'global Human Vel in patterns not handled')
+        ghv = ev.get(('Human Vel', None), {})
+        if ghv:
+            assert not any(tval['Human Vel'].values()) and not any(
+                v for e in EV.values() for (nm, tr), d in e.items() if nm == 'Human Vel' and tr is not None for v in d.values()), \
+                (sg, 'global and track Human Vel both set')
+            ghv_used.update(ghv.values())
+            for t in used_lanes:
+                for row, h_ in ghv.items(): hum.setdefault(t, {})[row] = round(h_ * 100 / 128)
         # records
         recs = []
         def rec(ci, tr, evs): return dict(m=dg.encode(), ci=ci, tr=tr, flag=0, ev=sorted(evs), tail=[p['rpb']] * p['beats'])
@@ -282,7 +301,11 @@ for sg, dg in MAP.items():
     b = setval(b, 'Master_x0020_Gain', 0, mg)
     for t in range(16):
         b = setval(b, 'Velocity', t, vel(init[t]) if t in used_lanes else 127)
-        b = setval(b, 'Humanize_x0020_Vel', t, round(tval['Human Vel'][t] * 100 / 128))
+        hv0 = gval['Human Vel'] if ghv_used and t in used_lanes else tval['Human Vel'][t]
+        b = setval(b, 'Humanize_x0020_Vel', t, round(hv0 * 100 / 128))
+    if ghv_used:
+        rep.append('H | %s | global Human Vel %s in patterns (saved %d) -> Humanize Vel %s on every kit lane' % (
+            dg, sorted(ghv_used), gval['Human Vel'], sorted(round(h_ * 100 / 128) for h_ in ghv_used)))
     rep.append('M | %s <- %s | editor %s | First Wave %d | lanes %s | buses %s | G %.3f Master Gain %d | start velocities %s' % (
         dg, sg, ed, fw, [(t + 1, waves[fw + t - 1]) for t in sorted(used_lanes)], outs[:10], G_, mg,
         [vel(init[t]) for t in sorted(used_lanes)]))

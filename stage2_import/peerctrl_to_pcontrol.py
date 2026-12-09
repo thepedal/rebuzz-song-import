@@ -14,6 +14,7 @@ DST_FIRST = 20                       # list index of window track 21
 PC = 'PControl_main'
 
 # config: {"machines": {"native name": "new name", ...}, "labels": [16 strings]}; Funkyverb targets go through fv2hv
+# (Damping -> Damping + Damp Freq, Reverb -> Wet Level, Dry -> Dry Level)
 import json
 _cfg = json.load(open(CFG))
 MACH = {k.encode('latin1'): v for k, v in _cfg['machines'].items()}
@@ -122,6 +123,12 @@ def fv_cont(idx, val, key):
         lnHf = lnG * (1 - t) / (2 * t)
         f = fc * math.sqrt(max(math.exp(-2 * lnHf) - 1, 1e-30))
         return max(0.0, min(100.0, 100 * math.log(f / 1000) / math.log(12)))
+    if key == 'Dry Level':                 # tormalescent CC 96: Funkyverb2 Dry
+        if dry <= 0:
+            return 0.0
+        drydb = (dry - 361) * 0.1
+        assert drydb <= 0.5001             # above that fv2hv would also lower Wet Level
+        return min(100.0, 100 * 10 ** (min(drydb, 0.0) / 20))
     assert key == 'Wet Level'
     drydb = (dry - 361) * 0.1
     assert drydb <= 0.5001          # Funkyverb2: no extra dry gain, so wet is not lowered
@@ -182,6 +189,12 @@ for k, t in enumerate(SRC_TRACKS):
             pts, full = resample(a['pts'], q.min, q.max, lambda old: fv_cont(9, old, 'Wet Level'), lo, hi)
             items.append(asg_xml(new, pidx, -1, tr, pts))
             rep.append('- %s / Wet Level (%d) ← Funkyverb2 Reverb, through fv2hv: curve %s' % (new, pidx, pts))
+        elif q.name == b'Dry':
+            pidx = [n for n, *_ in FP[new]].index('Dry Level')
+            _, lo, hi = FP[new][pidx]
+            pts, full = resample(a['pts'], q.min, q.max, lambda old: fv_cont(8, old, 'Dry Level'), lo, hi)
+            items.append(asg_xml(new, pidx, -1, tr, pts))
+            rep.append('- %s / Dry Level (%d) ← Funkyverb2 Dry, through fv2hv: curve %s' % (new, pidx, pts))
         else:
             raise SystemExit('no analogue for Funkyverb2 %s' % q.name)
     new_lists.append('    <ArrayOfTrackAssignment>\n' + ''.join(items) + '    </ArrayOfTrackAssignment>\n' if items
