@@ -95,3 +95,12 @@ Removed: the 4 PeerChords, 20 trackers, their 20 editors and sequences; the Peer
 DrumGrid patterns; tracker outputs moved onto the DrumGrid's buses (same destinations, amps, order).
 `verify_pc2dg.py`: 300 other machines byte-identical, connections/sequences/tail as expected, states and editor
 blobs parse.
+
+## 006: Slice n Dice -> Pedal C-fader (2026-12-10, `stage2_import/slice2cf.py`, `cfader.json`)
+Input: the user's `tranquiphenia_26_004.bmxml` (all Slice n Dice muted for overload). First `pc2dg.py` again (same
+hits as 005), then the eight slices -> C-fader v1.0.0 from a real saved block (`reference/cfader_ref.bmxml`, user's
+ReBuzz 1852 save). Fade x 1.25 at Channels 3 (exact bus gains), Inertia copied, Curve Linear, all unmuted.
+Each slice input's Input<k> bus became that connection's destination pin (14 pins moved; slice3/slice32 had C, B, A).
+Names: C-fader_01a, _02a1, _02a2, _02b1, _02b2, C-fader_samps_01 (slice3), _samps_02 (slice32), C-fader_samps (slice).
+PControl_main tracks 21, 29, 32, 35, 36 retargeted (labels now C-fader); CC sim within 1 of 240.
+No slice had pattern data or a sequence; 4 had editors (rewritten with the 4 C-fader columns).

@@ -1,0 +1,4 @@
+{"machines": {"slice_01a": "C-fader_01a", "slice_02a1": "C-fader_02a1", "slice_02a2": "C-fader_02a2",
+              "slice_02b1": "C-fader_02b1", "slice_02b2": "C-fader_02b2",
+              "slice3": "C-fader_samps_01", "slice32": "C-fader_samps_02", "slice": "C-fader_samps"},
+ "unmute": true}
