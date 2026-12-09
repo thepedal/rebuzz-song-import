@@ -78,3 +78,18 @@ def rewrite_empty(block, nin, oldg, newg):
         o = o2 + rows * gs_old
     assert o == len(block)
     return b''.join(out)
+
+def rewrite_empty_tracks(block, nin, oldg, oldt, newg):
+    """One machine's PATT block (empty patterns, with tracks) rewritten with no tracks and globals newg, all
+    no-values (FSM Philta -> Pedal Bass Filterer: track parameters become globals)."""
+    o = 0; npat, ntr = struct.unpack_from('<HH', block, o); o += 4
+    out = [struct.pack('<HH', npat, 0)]
+    gs_old = sum(q.size for q in oldg); ts_old = sum(q.size for q in oldt)
+    row = b''.join(struct.pack('<H', q.nov) if q.size == 2 else bytes([q.nov]) for q in newg)
+    for k in range(npat):
+        nm, o2 = bmx.rz(block, o); rows = struct.unpack_from('<H', block, o2)[0]; o2 += 2
+        o2 += nin * (2 + rows * 4)
+        out.append(block[o:o2] + row * rows)
+        o = o2 + rows * gs_old + ntr * rows * ts_old
+    assert o == len(block)
+    return b''.join(out)

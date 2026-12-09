@@ -98,6 +98,7 @@ MCOLS = patt.master_cols(s)
 PW, pend, plen = patt.walk(s, MCOLS)
 OFFS0 = patt.offsets(s, MCOLS)          # header offsets in the original PATT
 ENC_EMPTY = {}                            # machine index -> original globals, for patterns rewritten in the new layout
+PHIL_EMPTY = {}                           # machine index -> (original globals, tracks): Philta with empty patterns
 assert pend == plen
 ren = {}
 rep = []
@@ -209,16 +210,23 @@ for i, (m, p) in enumerate(zip(s.mach, s.para)):
         # (maximum 255) are words there, so the values are re-packed, not changed
         ps = mkparams(BAND30)
         assert [(q.name, q.min, q.max, q.dflt) for q in ps] == [(q.name, q.min, q.max, q.dflt) for q in p.g]
-        assert not p.t and PW[i][0] == 0 and not m.attrs
+        assert not p.t and not m.attrs
+        if PW[i][0]:
+            # empty patterns only: rewritten with 30-band's parameter sizes (same columns, so PAT2 stays)
+            assert patt.empty_rows(s, i, OFFS0[i], C), (old, 'Hyperion pattern with data')
+            ENC_EMPTY[i] = list(p.g)
         p.g = ps
         m.data = b''
         m.dll = p.long = b'Pedal 30-band'
         new = old.replace(b'Hyperion', b'30-band')
+        if new == old:          # tranquiphenia: k_Hyper_01a, amen_hyper_01a
+            new = old.replace(b'Hyper', b'30-band').replace(b'hyper', b'30-band')
         assert new != old
         v = m.gv
-        rep.append('E | %s | enable %d gain %d highpass %d bandwidth %d | %s' % (
+        rep.append('E | %s | enable %d gain %d highpass %d bandwidth %d | %s%s' % (
             new.decode(), v[0], v[1], v[32], v[33],
-            ', '.join('%s %+.1f' % (q.name.decode().strip(), (x - 128) * 18 / 127) for q, x in zip(ps[2:32], v[2:32]) if x != 128) or 'flat'))
+            ', '.join('%s %+.1f' % (q.name.decode().strip(), (x - 128) * 18 / 127) for q, x in zip(ps[2:32], v[2:32]) if x != 128) or 'flat',
+            ' | %d empty pattern(s) rewritten in the 30-band layout' % PW[i][0] if i in ENC_EMPTY else ''))
     elif m.dll == b'Joachims Compressor - Zephod remix':
         assert [q.name for q in p.g] == [b'Threshold', b'Ratio', b'Attack', b'Release', b'Output'] and not p.t
         assert PW[i][0] == 0 and m.attrs == [(b'Stereolink', 1)]
@@ -260,7 +268,12 @@ for i, (m, p) in enumerate(zip(s.mach, s.para)):
         # thepedal/pedal-bass-filterer d0a0fb4 (v1.0.0): the original's eight track parameters as globals, same names,
         # ranges and defaults, then Thev factor (the Theviderness attribute) and Channels (0 Mono, 1 Stereo)
         assert [(q.type, q.name, q.min, q.max, q.dflt) for q in p.t] == [(2, n, a, b, d) for n, a, b, d in FILTERER[:8]]
-        assert not p.g and len(m.tv) == 1 and PW[i][0] == 0 and [a for a, v in m.attrs] == [b'Theviderness factor']
+        assert not p.g and len(m.tv) == 1 and [a for a, v in m.attrs] == [b'Theviderness factor']
+        if PW[i][0]:
+            # patterns allowed only if every row is a no-value row: rewritten with no tracks, globals all no-values,
+            # and their PAT2 column records moved from track group 2 to global group 1 (same index, track 0)
+            assert patt.empty_rows(s, i, OFFS0[i], C), (old, 'Philta pattern with data')
+            PHIL_EMPTY[i] = (list(p.g), list(p.t))
         thev = m.attrs[0][1]
         assert 0 <= thev <= 20
         ch = 1 if m.dll == b'FSM Philta (Stereo)' else 0
@@ -273,8 +286,10 @@ for i, (m, p) in enumerate(zip(s.mach, s.para)):
         new = old.replace(b'Philta', b'Filterer')
         if new == old:
             new = b'Filterer_' + old
-        patt_tracks0.append(i)
-        rep.append('F | %s | %s | thev %d | channels %s' % (new.decode(), m.gv[:8], thev, 'Stereo' if ch else 'Mono'))
+        if i not in PHIL_EMPTY:
+            patt_tracks0.append(i)
+        rep.append('F | %s | %s | thev %d | channels %s%s' % (new.decode(), m.gv[:8], thev, 'Stereo' if ch else 'Mono',
+                   ' | %d empty pattern(s) rewritten in the Bass Filterer layout' % PW[i][0] if i in PHIL_EMPTY else ''))
     else:
         continue
     if new != old:
@@ -347,7 +362,7 @@ assert k == len(ren)
 s.sec['MACX'] = b''.join(out)
 
 # PATT: a Philta had one track and no patterns; Bass Filterer has no track parameters, so its track count goes to 0
-if patt_tracks0 or ENC_EMPTY:
+if patt_tracks0 or ENC_EMPTY or PHIL_EMPTY:
     b = bytearray(s.sec['PATT'])
     for i, off in enumerate(OFFS0):
         if i in patt_tracks0:
@@ -355,10 +370,31 @@ if patt_tracks0 or ENC_EMPTY:
             assert npat == 0 and ntr == 1
             struct.pack_into('<HH', b, off, 0, 0)
     ends = OFFS0[1:] + [len(b)]
-    for i in sorted(ENC_EMPTY, reverse=True):
+    for i in sorted(set(ENC_EMPTY) | set(PHIL_EMPTY), reverse=True):
         nin = sum(1 for c in C if c[1] == i)
-        b[OFFS0[i]:ends[i]] = patt.rewrite_empty(bytes(b[OFFS0[i]:ends[i]]), nin, ENC_EMPTY[i], s.para[i].g)
+        if i in ENC_EMPTY:
+            b[OFFS0[i]:ends[i]] = patt.rewrite_empty(bytes(b[OFFS0[i]:ends[i]]), nin, ENC_EMPTY[i], s.para[i].g)
+        else:
+            og, ot = PHIL_EMPTY[i]
+            b[OFFS0[i]:ends[i]] = patt.rewrite_empty_tracks(bytes(b[OFFS0[i]:ends[i]]), nin, og, ot, s.para[i].g)
     s.sec['PATT'] = bytes(b)
+
+# PAT2: a Philta's pattern columns (group 2 = track, index 0-7, track 0) become Bass Filterer globals (group 1)
+if PHIL_EMPTY:
+    b = bytearray(s.sec['PAT2']); assert b[0] == 2; o = 1
+    for i in range(len(s.mach)):
+        n = struct.unpack_from('<H', b, o)[0]; o += 2
+        for k in range(n):
+            nm, o = bmx.rz(b, o); nc = struct.unpack_from('<I', b, o)[0]; o += 4
+            for j in range(nc):
+                mi, g, ix, tr = struct.unpack_from('<HIII', b, o)
+                assert mi == i
+                if i in PHIL_EMPTY:
+                    assert g == 2 and ix < 8 and tr == 0, ('Philta PAT2 column', g, ix, tr)
+                    struct.pack_into('<I', b, o + 2, 1)
+                o += 22
+    assert o == len(b)
+    s.sec['PAT2'] = bytes(b)
 
 # CONN
 s.sec['CONN'] = struct.pack('<H', len(C)) + b''.join(struct.pack('<HHHH', *c) for c in C)

@@ -65,8 +65,11 @@ MC=patt.master_cols(A); out,o,ln=patt.walk(B,MC); assert o==ln; print('PATT walk
 OA,_,_=patt.walk(A,MC)
 rew=[]
 for i in range(len(B.mach)):
-    if OA[i]!=out[i]: assert B.mach[i].dll==b'Pedal Bass Filterer' and out[i]==(0,0,[]) and OA[i]==(0,1,[]), B.mach[i].name
-    if B.mach[i].dll==b'Pedal 3Band' and OA[i][0]:
+    bf_pats=B.mach[i].dll==b'Pedal Bass Filterer' and OA[i][0]>0
+    if OA[i]!=out[i]:
+        if bf_pats: assert out[i]==(OA[i][0],0,OA[i][2]) and OA[i][1]==1, B.mach[i].name
+        else: assert B.mach[i].dll==b'Pedal Bass Filterer' and out[i]==(0,0,[]) and OA[i]==(0,1,[]), B.mach[i].name
+    if B.mach[i].dll in (b'Pedal 3Band',b'Pedal 30-band') and OA[i][0] or bf_pats:
         assert patt.empty_rows(A,i,patt.offsets(A,MC)[i],patt.conns(A)) and patt.empty_rows(B,i,patt.offsets(B,MC)[i],patt.conns(B)), B.mach[i].name
         rew.append(i)
 pa,pb=A.sec['PATT'],B.sec['PATT']
@@ -78,7 +81,22 @@ else:
         if i in rew: continue
         x,y=pa[oa[i]:oa[i+1]],pb[ob[i]:ob[i+1]]
         assert x==y or (B.mach[i].dll==b'Pedal Bass Filterer' and x[4:]==y[4:]), B.mach[i].name
-print('PATT differs only in the Bass Filterer track counts and %d empty 3Band pattern block(s) in the new layout' % len(rew))
+print('PATT differs only in the Bass Filterer track counts and %d empty 3Band/30-band/Bass Filterer pattern block(s) in the new layout' % len(rew))
+# PAT2: unchanged except a Bass Filterer's column records, group 2 (track) -> 1 (global), index and track kept
+pa,pb=A.sec['PAT2'],B.sec['PAT2']; assert len(pa)==len(pb)
+diff=[k for k in range(len(pa)) if pa[k]!=pb[k]]
+if diff:
+    o=1; ok=set()
+    for i in range(len(B.mach)):
+        n=struct.unpack_from('<H',pb,o)[0]; o+=2
+        for _ in range(n):
+            nm,o=bmx.rz(pb,o); nc=struct.unpack_from('<I',pb,o)[0]; o+=4
+            for _ in range(nc):
+                if B.mach[i].dll==b'Pedal Bass Filterer':
+                    assert pa[o+2]==2 and pb[o+2]==1; ok.add(o+2)
+                o+=22
+    assert o==len(pb) and set(diff)<=ok
+print('PAT2 differs only in %d Bass Filterer column group(s)' % len(diff))
 CA,CB=patt.conns(A),patt.conns(B)
 for x,y in zip(CA,CB):
     assert x[:2]==y[:2] and x[3]==y[3]
