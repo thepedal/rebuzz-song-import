@@ -20,6 +20,10 @@
   "traumient": {
    "importer": "f37cae0c34d084e56f73a362876e3868",
    "out": "038f887b802cf707354e78c73f9f935a"
+  },
+  "tormalescent": {
+   "importer": "fff76053cd2b6e667bcf6ccce8edccd2",
+   "out": "0c5d083e9307c701fbfcb9a4e00217eb"
   }
  },
  "finish": {
@@ -64,6 +68,12 @@
    "original": "bb91468a31e40a6c2bba43744c1c7f37",
    "name": "strap_26_026",
    "out": "7fee44a429e9d9db862a211fe9a33251"
+  },
+  "tormalescent": {
+   "saved": "ddcea093f90a8bb84459d863b86153b2",
+   "original": "8a7dc9ea7630fc6941701f202639776e",
+   "name": "tormalescent_26_002",
+   "out": "b939fe7ba22021c924f505202ca3b503"
   }
  },
  "patch": {

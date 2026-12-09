@@ -73,14 +73,14 @@ def native(pts, x, lo, hi):
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         if x <= x1 or (x1, y1) == pts[-1]:
             y = y0 if x1 == x0 else y0 + (x - x0) / (x1 - x0) * (y1 - y0); return (1 - y / 65535) * (hi - lo) + lo
-HV = {2: 'Damping', 14: 'Damp Freq', 9: 'Wet Level'}; worst = {}
+HV = {2: 'Damping', 14: 'Damp Freq', 9: 'Wet Level', 10: 'Dry Level'}; worst = {}
 for k, t in enumerate(range(10, 26)):
     tr = T[t]; newas = list(X.find('TrackAssignments')[20 + k]); ni = 0
     assert int([i.text for i in X.find('SavedTrackValues')][20 + k]) == M[b'MixerCtrl'].tv[t][1] == int(pb[('Track', 'Value', str(20 + k))])
     for a_ in tr['asg']:
         if a_['mn'] == b'Funkyverb2':
             q = P[b'Funkyverb2'].g[a_['pi']]
-            for pidx in ([2, 14] if q.name == b'Damping' else [9]):
+            for pidx in {b'Damping': [2, 14], b'Reverb': [9], b'Dry': [10]}[q.name]:
                 na = newas[ni]; ni += 1; pts = [(int(e.findtext('X')), int(e.findtext('Y'))) for e in na.find('Mapping').find('Points')]
                 for cc in range(128):
                     v01 = cc / 127; old = native(a_['pts'], v01 * 65535, q.min, q.max); fvv = list(fvs); fvv[a_['pi']] = int(old)

@@ -10,3 +10,23 @@ mixIO_main, jzComp_samps. Editors pe2, pe3, pe7 went with them.
 Result `tormalescent_009_importer.bmx`: 80 machines, 67 connections, 18 sequences. PeerLFO tracks on Uranus,
 Uranus2 and Ninja cleared. `pfilter222` (after jzComp5) was not circled and is kept (traumient's importer dropped
 it); its output is now a chain end like the jzComps. Stage 1 runs clean on it.
+
+## Conversion
+### tormalescent_26_002
+Inputs: tormalescent_009.bmx (original, 130 machines), tormalescent_009_importer.bmx (73), user save
+tormalescent_26_001.bmxml. BPM 134, TPB 12, drum patterns 48 rows.
+
+- Four SampleGrids -> DrumGrid_01a/01b/02a/02b as traumient; kit chains and names as traumient apart from
+  02a snare 3Band6 and toms 3Band62 (t_3Band_02a), 01a snare 3Band2 straight from the grid.
+- New in sg2dg: Shuffle Size 128 at Step 12 (Step 16 on 2_B), about 0.25 tick (9 ms) on one row in 12/16, dropped
+  with `"shuffle": "drop"` in sg.json (larger than the old 32 limit; the shuffle model is inferred). Global Human Vel
+  8 in every SGrid3_1_A pattern -> Humanize Vel 6 on every kit lane (no track Human Vel anywhere).
+- Snr_gate_02 -> PGain_01_b at 65534, as the original fed mixIO_01_b (+12 dB); every other wire 16384.
+- Synths in the usual slot order. Voice 02a ends in pfilter222 after PComp5 (as in the original), so pfilter_02a
+  feeds PGain_syn_02 ch 0. Bass: Bass_MX7 -> PComp_bass_01, Mars -> PComp_bass_02 (the original fed both jzComps).
+  Vox: MTrk4 -> Ninja_voc_02 -> retrig_voc -> Matrix_vox.
+- CCs: every MixerCtrl target is in the importer, no analogues. New: CC 96 drives Funkyverb2 Dry -> Hverb_02b Dry
+  Level through fv2hv. Damp Freq differs up to 9 at CC 2-7: the original sends whole Damping steps (3, 6, 7, 10)
+  where Damp Freq is steep, the curve follows the unrounded value.
+- Template machines moved: PGain_02_a, PGain_02_b. MX7_01b is a stale template PControl_main name, renamed after
+  the CC step by song.py.
