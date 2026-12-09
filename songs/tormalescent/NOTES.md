@@ -16,3 +16,10 @@ tormalescent_26_001.bmxml. BPM 134, TPB 12, drum patterns 48 rows.
   where Damp Freq is steep, the curve follows the unrounded value.
 - Template machines moved: PGain_02_a, PGain_02_b. MX7_01b is a stale template PControl_main name, renamed after
   the CC step by song.py.
+
+## 004: kits instead of wavetable lanes
+`python3 -I tools/dg_kits.py tormalescent_26_003.bmxml kits/ tormalescent_26_004.bmxml` (003 = the user's save of
+002). Every DrumGrid lane (10 per machine) is now an embedded lane holding the wave as a WAV in its own format
+(all Int16; 44.1 or 48 kHz, mono or stereo as stored), sample-exact; routing unchanged. Kits written as
+DrumGrid_01a/01b/02a/02b.pdrumgrid.xml (defaults velocity 127, pitch 0, out = bus). The 40 drum waves are still in
+the wavetable (003 28 MB -> 004 43 MB); wave 54 (50s60s90s) is the only other wave.
