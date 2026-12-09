@@ -74,6 +74,12 @@ def flat_params(block):
 
 FP = {new: flat_params(machine_block(new).group(0)) for new in set(MACH.values())}
 
+def global_count(block):
+    groups = re.findall(r'<ParameterGroup>(.*?)</ParameterGroup>', block, re.S)
+    return len(re.findall(r'<Parameter>', groups[1])) if len(groups) > 1 and '<Type>Global</Type>' in groups[1] else 0
+
+GC = {new: global_count(machine_block(new).group(0)) for new in set(MACH.values())}
+
 # ------------------------------------------------------------ curve conversion
 def native_f(pts, x):
     """Native PeerCtrl curve at input x, as the 0..1 position in the parameter range (Y inverted)."""
@@ -172,6 +178,11 @@ for k, t in enumerate(SRC_TRACKS):
             nm, lo, hi = FP[new][flat]
             assert nm == q.name.decode() and (lo, hi) == (q.min, q.max), (new, nm, q.name, lo, hi, q.min, q.max)
             if a['grp'] == 2: assert 0 <= tt < len(M[a['mn']].tv), (new, tt)
+            if a['grp'] == 2 and flat < GC[new]:
+                # a native track parameter that is a global on the new machine (FSM Philta -> Pedal Bass Filterer,
+                # one track): same flat index, no target track
+                assert len(M[a['mn']].tv) == 1 and tt == 0, (new, tt)
+                tt = -1
             items.append(asg_xml(new, flat, tt, tr, inv))
             rep.append('- %s / %s (%d%s) ← %s: curve %s' % (new, nm, flat, ', track %d' % tt if tt >= 0 else '', a['mn'].decode(), inv))
         elif q.name == b'Damping':

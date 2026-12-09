@@ -1,0 +1,5 @@
+{"machine": "PControl_main",
+ "tracks": {"25": {"label": "Synth 01b MX7 M1 amount", "asg": [["MX7_01b", 8, -1, [[0, 0], [65535, 65535]]]]},
+            "26": {"label": "Synth 01b MX7 M2 amount", "asg": [["MX7_01b", 14, -1, [[0, 0], [65535, 65535]]]]},
+            "30": {"label": "Synth 02a Hverb Wet Level", "asg": [["Hverb_02a2", 9, -1, [[0, 0], [65535, 55800]]],
+                                                                ["Hverb_02a3", 9, -1, [[0, 0], [65535, 55800]]]]}}}

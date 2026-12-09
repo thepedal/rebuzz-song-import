@@ -24,6 +24,10 @@
   "tormalescent": {
    "importer": "fff76053cd2b6e667bcf6ccce8edccd2",
    "out": "0c5d083e9307c701fbfcb9a4e00217eb"
+  },
+  "tranquiphenia": {
+   "importer": "ad1f0c57749edeeb1010f9fcb4846bca",
+   "out": "0b20d892e3cdcf52428ba1c637201a0e"
   }
  },
  "finish": {
@@ -74,6 +78,12 @@
    "original": "8a7dc9ea7630fc6941701f202639776e",
    "name": "tormalescent_26_002",
    "out": "b939fe7ba22021c924f505202ca3b503"
+  },
+  "tranquiphenia": {
+   "saved": "1fd44a5a162aefb4c258501c944a32a3",
+   "original": "5f3d1107966a50150cb8584ac413c204",
+   "name": "tranquiphenia_26_002",
+   "out": "a907a71763290ce724c91af6364ae3c8"
   }
  },
  "patch": {

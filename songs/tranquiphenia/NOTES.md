@@ -30,3 +30,35 @@ Swapped: 45 gates, 12 Funkyverb -> Hallverb, 12 Hyperion -> 30-band, 8 jzComp ->
 1 Qsamo -> K-samoid, 1 Philta -> Bass Filterer. Connection gains: Uranus_02b1 -> PComp_02b1 17170 -> 22078,
 Uranus_02b2 -> PComp_02b2 16384 -> 7985, Uranus_02b3 -> PComp_02b3 14920 -> 12002, Hallverb32 -> slice_02a2
 13587 -> 16524, Hverb_cym_01 -> c_gate_01a 16384 -> 20390.
+
+## Finish: tranquiphenia_26_002 (2026-12-10)
+From the user's save `tranquiphenia_26_001.bmxml`. No SampleGrids (Matilde Tracker drums), so no stage 2.
+
+**Lost on the ReBuzz load (in the user's save already):**
+- `left only` (kibibu Left) is gone; the save has MX7_bass -> Mars2 directly at 6733.
+- `EP_01_c`, `EP_01_a` (Bigyo Earth Plate) are placeholders: no attributes, no data, track count 0 (the .bmx had
+  16 and 13 tracks). main_PeerChord's targets for them are empty. Voices 01c and 02a have no source until Earth
+  Plate loads in ReBuzz (or is replaced).
+
+**Wiring (`wire.json`)**, four kits, each split as the original: dry chain ends -> PGain_<kit> ch 0-4 (k s h t c);
+FX chain ends (Zephod filters) + the break -> PGain_<kit>_fx ch 0-5 (k s h t c amen), so the template's
+Matrix_xx_FX -> PComp_xx_FX stands where mixIO_x_X_FX -> jzComp_X_FX was. Dry chain ends do not also go to the _fx
+mixer (the original kept them apart). Kicks keep the original's amps into the old mixer (01a 15635, 01b 12966).
+The r_ lanes (no input) are left unwired.
+Synths by the user's voice names (not the connection order, which had 01b first): PComp_01a/01b/01c -> syn_01
+ch 0/1/2; Limiter_02a, Limiter_02b, PComp_02c -> syn_02 ch 0/1/2.
+Bass: MX7_bass -> PComp_bass_01 at 3039 (= 6733 x 7395 / 16384, the old left only -> jzComp_bass01 path; now
+stereo, it was left channel only), Mars2 -> PComp_bass_02 at 10755.
+Samples (new role): LR X-over -> Matrix_vox (no vox chain in this song; Matrix_vox -> PComp_vox stands for
+jzComp_samps). PGain_main has 7 tracks, all used.
+25 template machines moved (`song.py layout`).
+
+**Names (`map.json`, 98):** trackers `MTrk_bass_01a` -> `k_MTrk_01a` etc.; FX filters `BFilter_k_01a` ->
+`k_BFilter_01a`; breaks `amen_MTrk_01a/01b/02a/02b`, `cold_MTrk_01a` + `cold_gate_01a`, the think2 vocal chain
+`voc_MTrk_02b`, `voc_Fractal_02b`, `voc_Hverb_02b`. Synth chains `<kind>_<voice>`; the 02a synth's 30-band is
+`30-band_02a1` (rename.py checks names in one pass and the kick gives up `30-band_02a` in the same step).
+
+**CCs (`pc.json`, `pcpatch.json`):** all 12 assigned tracks copied (Philta_02b Cutoff/Resonance -> Filterer_02b
+globals, TargetTrack -1: `peerctrl_to_pcontrol.py` and `verify_full.py` now handle a native track parameter that
+is a global on the new machine). Analogues: 25 MX7_01b M1 amount, 26 MX7_01b M2 amount (as strap), 30 Hverb_02a2
+and Hverb_02a3 Wet Level (0-85, as strap). CC sim max diff 1.

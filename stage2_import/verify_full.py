@@ -92,7 +92,9 @@ for k, t in enumerate(range(10, 26)):
             if a_['mn'] is None: continue
             q = (P[a_['mn']].g if a_['grp'] == 1 else P[a_['mn']].t)[a_['pi']]; pts = [(int(e.findtext('X')), int(e.findtext('Y'))) for e in na.find('Mapping').find('Points')]
             flat = a_['pi'] + (len(P[a_['mn']].g) if a_['grp'] == 2 else 0)
-            assert int(na.findtext('ParamIndex')) == flat and int(na.findtext('TargetTrack')) == (a_['tt'] if a_['grp'] == 2 else -1)
+            # a native track parameter that is a global on the new machine (Philta -> Bass Filterer): no target track
+            want_tt = -1 if a_['grp'] == 1 or M[a_['mn']].dll in (b'FSM Philta (Stereo)', b'FSM Philta') else a_['tt']
+            assert int(na.findtext('ParamIndex')) == flat and int(na.findtext('TargetTrack')) == want_tt
             for cc in range(128):
                 v01 = cc / 127; w = int(native(a_['pts'], v01 * 65535, q.min, q.max))
                 g = max(q.min, min(q.max, int(ev(pts, v01 * 65535) / 65535 * (q.max + 1 - q.min) + q.min)))
