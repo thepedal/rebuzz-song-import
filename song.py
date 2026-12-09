@@ -3,6 +3,11 @@
 
 Two steps, with the user in between (ReBuzz has to open the swapped .bmx and save it as .bmxml):
 
+  python3 -I song.py importer <original.bmx> <song> <out_dir>
+      Stage 0 (when the user has not made the importer in Buzz): delete the machines in songs/<song>/delete.json
+      (the ones the user circles: master section, mixers, MixerCtrl, ...) with their editors, as Buzz does
+      (stage1_bmx_swap/make_importer.py). Writes <out_dir>/<original stem>_importer.bmx and importer_report.txt.
+
   python3 -I song.py swap   <name>_importer.bmx  <out_dir>
       Stage 1. Machine swaps inside the .bmx (stage1_bmx_swap/convert.py), then verify.py.
       Writes <out_dir>/<importer stem>_pedal.bmx and swap_report.txt. -> user opens it in ReBuzz, saves .bmxml.
@@ -67,6 +72,15 @@ def cmd_swap(importer, out_dir):
     out = os.path.join(out_dir, stem + '_pedal.bmx')
     run(os.path.join(S1, 'convert.py'), importer, out, os.path.join(out_dir, 'swap_report.txt'), quiet=True)
     print(run(os.path.join(S1, 'verify.py'), importer, out, quiet=True).strip().splitlines()[-1])
+    print(out)
+
+
+def cmd_importer(original, song, out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    stem = os.path.splitext(os.path.basename(original))[0]
+    out = os.path.join(out_dir, stem + '_importer.bmx')
+    run(os.path.join(S1, 'make_importer.py'), original, out, song_cfg(song, 'delete.json'),
+        os.path.join(out_dir, 'importer_report.txt'))
     print(out)
 
 
@@ -156,7 +170,9 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'):
         print(__doc__); raise SystemExit
-    if a[0] == 'swap':
+    if a[0] == 'importer':
+        cmd_importer(a[1], a[2], a[3])
+    elif a[0] == 'swap':
         cmd_swap(a[1], a[2])
     elif a[0] == 'finish':
         steps = a[a.index('--steps') + 1] if '--steps' in a else None

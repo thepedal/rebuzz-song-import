@@ -5,6 +5,7 @@ MixerCtrl CCs moved into Pedal Peer Control. Everything works on the song files 
 not touch stays byte-identical.
 
 ```
+python3 -I song.py importer <song>_NNN.bmx <song> out_dir/                     # stage 0, only if no importer yet
 python3 -I song.py swap   <song>_importer.bmx out_dir/                         # stage 1
         -> open out_dir/<song>_importer_pedal.bmx in ReBuzz, check it loads, save as .bmxml
 python3 -I song.py graph  saved.bmxml                                           # read the song
@@ -19,6 +20,7 @@ Python 3.10+, standard library only. Always run with `-I`.
 
 | # | Where | Script (folder) | Config | Result |
 |---|---|---|---|---|
+| 0 | original `.bmx` | `make_importer.py` (`stage1_bmx_swap/`) | `delete.json` | importer: circled machines (and their editors) deleted as Buzz deletes them |
 | 1 | importer `.bmx` | `convert.py` + `verify.py` (`stage1_bmx_swap/`) | none | native machines swapped for Pedal ones inside the .bmx |
 | — | ReBuzz | the user opens stage 1 and saves `.bmxml` | | Pattern XP becomes Modern Pattern Editor data |
 | 2 | `.bmxml` | `sg2dg.py` + `verify_sg2dg.py` | `sg.json` (only if SampleGrids) | SampleGrid 3 → Pedal DrumGrid |
@@ -35,6 +37,12 @@ The output's song `Name` is the out file's stem. Name the output as the next ver
 
 ## Per song: what to do
 
+0. **Importer, if the user has not made one:** the user circles the machines to delete on a screenshot of the
+   machine view. `python3 -I tools/circled.py original.bmx shot.png Master X Y <far machine> X Y
+   songs/<song>/delete.json` (pixel centres of two name labels), check the list against the picture, then
+   `song.py importer`. Read `importer_report.txt`: kept machines whose output is now unconnected are the chain ends
+   the template gets wired to. A Peer LFO track whose target is deleted is cleared (as Buzz does); a PeerChord or
+   other machine still naming a deleted machine stops the script.
 1. **Stage 1** with `song.py swap`. Read `swap_report.txt` for connection gain moves and converter notes worth
    hearing. Send the `_pedal.bmx`; the user opens it in ReBuzz and saves `.bmxml`.
 2. **Read the song:** `song.py graph saved.bmxml` (chains as ReBuzz saved them) and
@@ -100,7 +108,7 @@ tell the user.
 |---|---|
 | `stage1_bmx_swap/` | `bmx.py` (sections, PARA, MACH), `patt.py` (CONN, PATT), `fv2hv.py` (Funkyverb → Hallverb 2.7.1; run alone: 37 rows, 0 mismatches), `jz2pc.py` (Joachims Compressor → Pedal Comp 1.5), `convert.py`, `verify.py`. Swaps: Qsamo → K-samoid, ld gate → Gate, Funkyverb → Hallverb, Doof → MegaKick, Enceladus → 3Band, dt_blockfx → BlockFX, Hyperion → 30-band, Joachims Compressor → Pedal Comp, Genre → ReTrig, FSM Philta → Bass Filterer. It asserts its assumptions, so an unusual song stops it rather than converting wrongly. |
 | `stage2_import/` | `build_import.py`, `rename.py`, `peerctrl_to_pcontrol.py`, `pc_patch.py`, `sg2dg.py`, `verify_full.py`, `verify_sg2dg.py`; helpers `lib.py`, `mpe.py` (Modern Pattern Editor blob codec), `bmxfull.py` (bmx reader), `peerctl_native.py`, `fv2hv_stage2.py` (the fv2hv copy every finished song used). |
-| `tools/` | `graph.py` (machine graph), `inspect_original.py` (original's mixer slots, Funkyverbs, MixerCtrl), `overlap.py` (template machines on top of song machines). |
+| `tools/` | `circled.py` (red circles on a screenshot -> delete list), `graph.py` (machine graph), `inspect_original.py` (original's mixer slots, Funkyverbs, MixerCtrl), `overlap.py` (template machines on top of song machines). |
 | `reference/` | control template 043, `template_layout.json` (the user's template layout from scarap_26_029), `drums_singer_ref.bmxml` (DrumGrid v1.8.1 block), `pedal_src/` (the four Pedal sources stage 1 reads parameter lists from; commits in its README). |
 | `songs/<song>/` | configs and notes per finished song. |
 | `tests/` | `regress.py <dir>` re-runs every song whose inputs are in `<dir>` (found by md5) against `expected.json`. |
@@ -112,7 +120,8 @@ python3 -I tests/regress.py /path/to/song/files
 ```
 Song files are too big to commit; keep the inputs somewhere (the importer .bmx, the user's saved .bmxml, the
 original .bmx). Re-run after every script change; a difference you meant goes into `expected.json` with a note in the
-commit. Currently: stage 1 for slain, sprawl, stare, strap, traumient; finish for scarp, scumerous, traumient, slain,
+commit. Currently: importer for slain and traumient (the structural sections must equal the importers the user made in
+Buzz); stage 1 for slain, sprawl, stare, strap, traumient; finish for scarp, scumerous, traumient, slain,
 sprawl, stare, strap.
 
 scarce_26 (024–027) and scarap_26 (030) were made in several steps before `song.py` existed; their configs are in

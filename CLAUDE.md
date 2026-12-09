@@ -9,6 +9,8 @@ Read `README.md` first: it has the per-song procedure, the naming scheme and the
   `<DebugType>none</DebugType>`, `<DebugSymbols>false</DebugSymbols>`, `<GenerateDependencyFile>false</GenerateDependencyFile>`.
 
 ## How a song request usually goes
+- If the user sends only the original plus a screenshot with machines circled in red: `tools/circled.py` ->
+  `songs/<song>/delete.json` (check it against the picture) -> `song.py importer`. Then carry on with `swap`.
 - User uploads `<song>_NNN.bmx` (original) and `<song>_26_importer_NNN.bmx` and names the output, e.g.
   "as sprawl_26_028.bmxml". Run `song.py swap` on the importer, send the `_pedal.bmx`, and ask the user to open it in
   ReBuzz and save `.bmxml`. Say whether the song has SampleGrids (they get converted after the save) and whether the

@@ -73,5 +73,37 @@
    "name": "stare_26_016",
    "out": "44141e1e4a2083097d91365d5296d8bd"
   }
+ },
+ "importer": {
+  "_about": "make_importer.py on the original vs the importer the user made in Buzz: these sections must be byte-identical (the user's later edits touch MACH values/positions, editor view state, waves, loop points).",
+  "slain": {
+   "original": "97fb508f4aa245f1a6ab03a08c107b31",
+   "buzz_importer": "0f6bae6fa6d6ab0a2196a33904829a39",
+   "same": [
+    "PARA",
+    "CONN",
+    "CONX",
+    "MACX",
+    "PATX",
+    "PATT",
+    "PAT2",
+    "SEQU"
+   ]
+  },
+  "traumient": {
+   "original": "c4f4a228120b1fb2025bbdf46c45b542",
+   "buzz_importer": "f37cae0c34d084e56f73a362876e3868",
+   "same": [
+    "PARA",
+    "CONN",
+    "CONX",
+    "MACX",
+    "PATX",
+    "PATT",
+    "PAT2",
+    "WAVT",
+    "WAVE"
+   ]
+  }
  }
 }

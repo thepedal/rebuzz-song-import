@@ -25,6 +25,22 @@ def song_py(*a):
     return p.returncode, p.stdout + p.stderr
 
 
+sys.path.insert(0, os.path.join(ROOT, 'stage1_bmx_swap'))
+import bmx
+for s, e in E.get('importer', {}).items():
+    if s.startswith('_') or (only and s not in only): continue
+    if e['original'] not in by or e['buzz_importer'] not in by: print('import %-10s skipped (inputs not found)' % s); continue
+    d = os.path.join(tmp, 'imp_' + s)
+    rc, log = song_py('importer', by[e['original']], s, d)
+    outs = [f for f in os.listdir(d) if f.endswith('_importer.bmx')] if os.path.isdir(d) else []
+    if rc or not outs:
+        bad += 1; print('import %-10s FAILED\n%s' % (s, log)); continue
+    A = bmx.load(os.path.join(d, outs[0])); B = bmx.load(by[e['buzz_importer']])
+    diff = [k for k in e['same'] if A.sec[k] != B.sec[k]]
+    mach = [m.name for m in A.mach] == [m.name for m in B.mach]
+    ok = not diff and mach; bad += not ok
+    print('import %-10s %s' % (s, 'OK (sections match Buzz)' if ok else 'DIFFERS: %s machines-same=%s' % (diff, mach)))
+
 for s, e in E['stage1'].items():
     if only and s not in only: continue
     if e['importer'] not in by: print('stage1 %-10s skipped (importer not found)' % s); continue
